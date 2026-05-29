@@ -10,7 +10,6 @@ class TrafficStatsSnapshot {
     required this.timestampMillis,
     required this.supported,
     this.uid,
-    this.activeNetworkType,
     this.networkStats,
   });
 
@@ -22,7 +21,6 @@ class TrafficStatsSnapshot {
       totalBytes: 0,
       timestampMillis: timestampMillis ?? DateTime.now().millisecondsSinceEpoch,
       supported: false,
-      activeNetworkType: TrafficNetworkType.unknown,
       networkStats: NetworkStatsSnapshot.unsupported(),
     );
   }
@@ -42,7 +40,6 @@ class TrafficStatsSnapshot {
       ),
       supported: map['supported'] == true,
       uid: map.containsKey('uid') ? _intValue(map['uid']) : null,
-      activeNetworkType: TrafficNetworkType.fromValue(map['activeNetworkType']),
       networkStats: _networkStatsValue(map['networkStats']),
     );
   }
@@ -65,9 +62,6 @@ class TrafficStatsSnapshot {
   /// 当前 App 进程所属 UID。
   final int? uid;
 
-  /// 当前活跃网络类型，仅用于辅助判断，不代表 TrafficStats 能区分网络类型。
-  final TrafficNetworkType? activeNetworkType;
-
   /// 同一次采样附带的今日 NetworkStatsManager 汇总数据。
   final NetworkStatsSnapshot? networkStats;
 
@@ -80,7 +74,6 @@ class TrafficStatsSnapshot {
       'timestampMillis': timestampMillis,
       'supported': supported,
       'uid': uid,
-      'activeNetworkType': activeNetworkType?.value,
       'networkStats': networkStats?.toMap(),
     };
   }
@@ -100,41 +93,6 @@ class TrafficStatsSnapshot {
       return value.toInt();
     }
     return fallback;
-  }
-}
-
-/// 当前活跃网络类型。
-enum TrafficNetworkType {
-  /// Wi-Fi 网络。
-  wifi('wifi'),
-
-  /// 蜂窝移动网络。
-  mobile('mobile'),
-
-  /// 其他网络类型。
-  other('other'),
-
-  /// 当前无活跃网络。
-  none('none'),
-
-  /// 无法识别或获取失败。
-  unknown('unknown');
-
-  /// 创建网络类型枚举。
-  const TrafficNetworkType(this.value);
-
-  /// 原生层返回的字符串值。
-  final String value;
-
-  /// 根据原生字符串解析网络类型，无法匹配时返回 [TrafficNetworkType.unknown]。
-  static TrafficNetworkType fromValue(Object? value) {
-    final text = value?.toString();
-    for (final type in TrafficNetworkType.values) {
-      if (type.value == text) {
-        return type;
-      }
-    }
-    return TrafficNetworkType.unknown;
   }
 }
 
